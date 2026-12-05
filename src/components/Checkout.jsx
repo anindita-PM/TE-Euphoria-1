@@ -1,0 +1,88 @@
+import { useState } from "react";
+
+function Checkout({
+  cart,
+  subtotal,
+  discount,
+  finalAmount,
+  onCheckout
+}) {
+  const [customerName, setCustomerName] = useState("");
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    if (!customerName || !email) {
+      alert("Please fill all required fields");
+      return;
+    }
+
+    onCheckout(customerName, email);
+
+    setCustomerName("");
+    setEmail("");
+  };
+
+  return (
+    <div className="checkout">
+      <h2>Checkout</h2>
+
+      {/* Order Summary */}
+      <h3>Order Summary</h3>
+
+      {cart.map((item) => (
+        <div key={item.id}>
+          <p>
+            {item.name} × {item.quantity}
+          </p>
+
+          <p>
+            ₹{item.price * item.quantity}
+          </p>
+        </div>
+      ))}
+
+      <hr />
+
+      <p>Subtotal: ₹{subtotal.toFixed(2)}</p>
+
+      <p>Discount: -₹{discount.toFixed(2)}</p>
+
+      <h3>Final Amount: ₹{finalAmount.toFixed(2)}</h3>
+
+      <hr />
+      <h3>Customer Details</h3>
+
+      <form onSubmit={handleSubmit}>
+
+        <input
+          type="text"
+          placeholder="Enter your name"
+          value={customerName}
+          onChange={(e) => setCustomerName(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <input
+          type="email"
+          placeholder="Enter your email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
+
+        <br /><br />
+
+        <button type="submit" disabled={cart.length === 0}>
+          Place Order
+        </button>
+
+      </form>
+    </div>
+  );
+}
+
+export default Checkout;
