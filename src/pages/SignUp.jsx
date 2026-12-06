@@ -1,7 +1,9 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-import { useState } from 'react';
+const SignUp = () => {
 
-const SignUp = ({ onSignupSuccess }) => {
+    const navigate = useNavigate();
 
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -15,7 +17,7 @@ const SignUp = ({ onSignupSuccess }) => {
         e.preventDefault();
 
         try {
-            
+
             if (
                 !name.trim() ||
                 !email.trim() ||
@@ -27,26 +29,22 @@ const SignUp = ({ onSignupSuccess }) => {
                 return;
             }
 
-            
             if (password.length < 6) {
                 setError('Password must be at least 6 characters');
                 setSuccess('');
                 return;
             }
 
-            
             if (password !== confirmPassword) {
                 setError('Confirm password does not match');
                 setSuccess('');
                 return;
             }
 
-            
             const existingUsers = JSON.parse(
                 localStorage.getItem('users') || '[]'
             );
 
-            
             const duplicateUser = existingUsers.find(
                 (user) =>
                     user.email.toLowerCase() ===
@@ -59,12 +57,7 @@ const SignUp = ({ onSignupSuccess }) => {
                 return;
             }
 
-            
             const newUser = {
-                // name: name.trim(),
-                // email: email.trim().toLowerCase(),
-                // password: password
-
                 id: crypto.randomUUID(),
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
@@ -72,10 +65,8 @@ const SignUp = ({ onSignupSuccess }) => {
                 role: "User",
                 status: "Active",
                 lastLogin: null
-
             };
 
-            
             const addUser = [...existingUsers, newUser];
 
             localStorage.setItem(
@@ -83,12 +74,10 @@ const SignUp = ({ onSignupSuccess }) => {
                 JSON.stringify(addUser)
             );
 
-            
             setError('');
             setSuccess('Account created successfully');
 
-            
-            onSignupSuccess();
+            navigate("/login");
 
         } catch (error) {
             console.error('Signup error:', error);
@@ -184,12 +173,23 @@ const SignUp = ({ onSignupSuccess }) => {
 
                     <button
                         type="submit"
-                        className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg"
+                        className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition"
                     >
                         Sign Up
                     </button>
 
                 </form>
+
+                <p className="text-center text-gray-600 mt-6">
+                    Already have an account?{" "}
+
+                    <span
+                        onClick={() => navigate("/login")}
+                        className="text-indigo-600 font-semibold cursor-pointer active:bg-blue-200 transition"
+                    >
+                        Login
+                    </span>
+                </p>
 
             </div>
         </div>
