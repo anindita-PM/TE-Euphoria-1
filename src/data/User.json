@@ -1,30 +1,14 @@
 
+
 [
   {
     "id": "1",
-    "name": "Rahul Sharma",
-    "email": "rahul@gmail.com",
-    "password": "rahul123",
+    "name": "Admin User",
+    "email": "saikat@gmail.com",
+    "password": "saikat@123",
     "role": "Admin",
-    "status": "Active",
-    "lastLogin": null
-  },
-  {
-    "id": "2",
-    "name": "Priya Das",
-    "email": "priya@gmail.com",
-    "password": "priya123",
-    "role": "User",
-    "status": "Active",
-    "lastLogin": null
-  },
-  {
-    "id": "3",
-    "name": "Amit Roy",
-    "email": "amit@gmail.com",
-    "password": "amit123",
-    "role": "User",
     "status": "Active",
     "lastLogin": null
   }
 ]
+

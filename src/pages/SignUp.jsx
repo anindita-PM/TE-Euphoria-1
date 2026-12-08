@@ -1,88 +1,78 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
+import { addUser } from "../utils/Storage";
+import { validateEmail } from "../utils/Validation";
 
 const SignUp = () => {
-
     const navigate = useNavigate();
 
-    const [name, setName] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
 
-    const [error, setError] = useState('');
-    const [success, setSuccess] = useState('');
+    const [errors, setErrors] = useState({});
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
 
     function handleSubmit(e) {
         e.preventDefault();
 
+        const newErrors = {};
+        if (!name.trim()) {
+            newErrors.name = "Name is required";
+        }
+
+        if (!email.trim()) {
+            newErrors.email = "Email is required";
+        } else if (!validateEmail(email)) {
+            newErrors.email = "Please enter a valid email address";
+        }
+
+        if (!password) {
+            newErrors.password = "Password is required";
+        } else if (password.length < 6) {
+            newErrors.password = "Password must be at least 6 characters";
+        }
+
+        if (!confirmPassword) {
+            newErrors.confirmPassword = "Please confirm your password";
+        } else if (password !== confirmPassword) {
+            newErrors.confirmPassword = "Passwords do not match";
+        }
+
+        setErrors(newErrors);
+        setError("");
+        setSuccess("");
+
+        if (Object.keys(newErrors).length > 0) {
+            return;
+        }
+
         try {
-
-            if (
-                !name.trim() ||
-                !email.trim() ||
-                !password ||
-                !confirmPassword
-            ) {
-                setError('All fields are required');
-                setSuccess('');
-                return;
-            }
-
-            if (password.length < 6) {
-                setError('Password must be at least 6 characters');
-                setSuccess('');
-                return;
-            }
-
-            if (password !== confirmPassword) {
-                setError('Confirm password does not match');
-                setSuccess('');
-                return;
-            }
-
-            const existingUsers = JSON.parse(
-                localStorage.getItem('users') || '[]'
-            );
-
-            const duplicateUser = existingUsers.find(
-                (user) =>
-                    user.email.toLowerCase() ===
-                    email.trim().toLowerCase()
-            );
-
-            if (duplicateUser) {
-                setError('This email is already registered');
-                setSuccess('');
-                return;
-            }
-
-            const newUser = {
-                id: crypto.randomUUID(),
+            addUser({
                 name: name.trim(),
                 email: email.trim().toLowerCase(),
                 password: password,
                 role: "User",
                 status: "Active",
                 lastLogin: null
-            };
+            });
 
-            const addUser = [...existingUsers, newUser];
+            setError("");
+            setSuccess("Account created successfully!");
 
-            localStorage.setItem(
-                'users',
-                JSON.stringify(addUser)
-            );
-
-            setError('');
-            setSuccess('Account created successfully');
-
-            navigate("/login");
+            setTimeout(() => {
+                navigate("/login");
+            }, 1500);
 
         } catch (error) {
-            console.error('Signup error:', error);
-            setError('Something went wrong. Please try again.');
-            setSuccess('');
+            console.error("Signup error:", error);
+            setError(
+                "Something went wrong. Please try again."
+            );
+            setSuccess("");
         }
     }
 
@@ -99,74 +89,142 @@ const SignUp = () => {
                     Sign up to get started
                 </p>
 
-                <form className="space-y-5" onSubmit={handleSubmit}>
+                <form className="space-y-5" onSubmit={handleSubmit} noValidate>
 
+                    {/* Name */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
                             Enter Your Full Name
                         </label>
 
                         <input
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                            className={`w-full px-4 py-3 border rounded-lg outline-none ${
+                                errors.name
+                                    ? "border-red-500"
+                                    : "border-gray-300"
+                            }`}
                             type="text"
                             placeholder="Enter Your Name"
                             value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            onChange={(e) => {
+                                setName(e.target.value);
+                                setErrors({
+                                    ...errors,
+                                    name: ""
+                                });
+                            }}
                         />
+
+                        {errors.name && (
+                            <p className="text-red-500 text-sm mt-1">
+                                {errors.name}
+                            </p>
+                        )}
                     </div>
 
+                    {/* Email */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
                             Enter Your Email
                         </label>
 
                         <input
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                            className={`w-full px-4 py-3 border rounded-lg outline-none ${
+                                errors.email
+                                    ? "border-red-500"
+                                    : "border-gray-300"
+                            }`}
                             type="email"
                             placeholder="Enter Your Email"
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                setErrors({
+                                    ...errors,
+                                    email: ""
+                                });
+                            }}
                         />
+
+                        {errors.email && (
+                            <p className="text-red-500 text-sm mt-1">
+                                {errors.email}
+                            </p>
+                        )}
                     </div>
 
+                    {/* Password */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
                             Enter Your Password
                         </label>
 
                         <input
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                            className={`w-full px-4 py-3 border rounded-lg outline-none ${
+                                errors.password
+                                    ? "border-red-500"
+                                    : "border-gray-300"
+                            }`}
                             type="password"
                             autoComplete="new-password"
                             placeholder="Enter Your Password"
                             value={password}
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => {
+                                setPassword(e.target.value);
+                                setErrors({
+                                    ...errors,
+                                    password: ""
+                                });
+                            }}
                         />
+
+                        {errors.password && (
+                            <p className="text-red-500 text-sm mt-1">
+                                {errors.password}
+                            </p>
+                        )}
                     </div>
 
+                    {/* Confirm Password */}
                     <div>
                         <label className="block text-sm font-semibold text-gray-700 mb-2">
                             Please Confirm Password
                         </label>
 
                         <input
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg"
+                            className={`w-full px-4 py-3 border rounded-lg outline-none ${
+                                errors.confirmPassword
+                                    ? "border-red-500"
+                                    : "border-gray-300"
+                            }`}
                             type="password"
                             autoComplete="new-password"
                             placeholder="Confirm Your Password"
                             value={confirmPassword}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
+                            onChange={(e) => {
+                                setConfirmPassword(e.target.value);
+                                setErrors({
+                                    ...errors,
+                                    confirmPassword: ""
+                                });
+                            }}
                         />
+
+                        {errors.confirmPassword && (
+                            <p className="text-red-500 text-sm mt-1">
+                                {errors.confirmPassword}
+                            </p>
+                        )}
                     </div>
 
                     {error && (
-                        <p className="text-red-500 text-sm">
+                        <p className="text-red-500 text-sm text-center">
                             {error}
                         </p>
                     )}
 
                     {success && (
-                        <p className="text-green-600 text-sm">
+                        <p className="text-green-600 text-sm text-center">
                             {success}
                         </p>
                     )}
@@ -183,12 +241,12 @@ const SignUp = () => {
                 <p className="text-center text-gray-600 mt-6">
                     Already have an account?{" "}
 
-                    <span
-                        onClick={() => navigate("/login")}
-                        className="text-indigo-600 font-semibold cursor-pointer active:bg-blue-200 transition"
+                    <Link
+                        to="/login"
+                        className="text-indigo-600 font-semibold hover:underline"
                     >
                         Login
-                    </span>
+                    </Link>
                 </p>
 
             </div>

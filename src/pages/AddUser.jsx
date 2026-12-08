@@ -1,63 +1,58 @@
 import { useNavigate } from "react-router-dom";
+
 import Navbar from "../components/Navbar";
 import UserForm from "../components/UserForm";
-import { getUsers, addUser } from "../utils/Storage";
-import {
-  validateUser,
-  isDuplicateEmail,
-} from "../utils/Validation";
+
+import { addUser } from "../utils/Storage";
 
 const AddUser = () => {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const handleAddUser = (formData) => {
-    // Validate form data
-    const error = validateUser(formData);
+    const handleAddUser = (formData) => {
+        try {
+            const newUser = {
+                ...formData,
+                name: formData.name.trim(),
+                email: formData.email.trim().toLowerCase(),
+                password: formData.password,
+                role: formData.role,
+                status: formData.status,
+                lastLogin: null,
+            };
 
-    if (error) {
-      return error;
-    }
+            addUser(newUser);
 
-    const users = getUsers();
+            navigate("/dashboard");
 
-    // Check duplicate email
-    if (isDuplicateEmail(formData.email, users)) {
-      return "This email already exists";
-    }
+            return null;
 
-    // Create new user
-    const newUser = {
-      ...formData,
-      password: "",
-      lastLogin: null,
+        } catch (error) {
+            console.error("Add user error:", error);
+
+            return error.message || "Unable to add user. Please try again.";
+        }
     };
 
-    // Save user
-    addUser(newUser);
+    return (
+        <div className="min-h-screen bg-gray-100">
 
-    // Navigate to dashboard
-    navigate("/dashboard");
+            <Navbar />
 
-    return null;
-  };
+            <div className="p-6">
 
-  return (
-    <div className="min-h-screen bg-gray-100">
-      <Navbar />
+                <h1 className="mb-6 text-center text-3xl font-bold">
+                    Add New User
+                </h1>
 
-      <div className="p-6">
-        <h1 className="mb-6 text-center text-3xl font-bold">
-          Add New User
-        </h1>
+                <UserForm
+                    onSubmit={handleAddUser}
+                    buttonText="Create User"
+                />
 
-        <UserForm
-          onSubmit={handleAddUser}
-          buttonText="Create User"
-        />
-      </div>
-    </div>
-  );
+            </div>
+
+        </div>
+    );
 };
 
 export default AddUser;
-

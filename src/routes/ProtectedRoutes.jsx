@@ -1,15 +1,31 @@
-
 import { Navigate, Outlet } from 'react-router-dom';
 
-function ProtectedRoute() {
+function ProtectedRoutes() {
 
-    const loggedInUser = localStorage.getItem('loggedInUser');
+    const loggedInUser = (() => {
+        try {
+            return JSON.parse(
+                localStorage.getItem('loggedInUser')
+            );
+        } catch {
+            return null;
+        }
+    })();
 
-    if (!loggedInUser) {
+    if (
+        !loggedInUser ||
+        typeof loggedInUser !== 'object' ||
+        Array.isArray(loggedInUser) ||
+        typeof loggedInUser.email !== 'string' ||
+        !loggedInUser.email.trim()
+    ) {
+        localStorage.removeItem('loggedInUser');
         return <Navigate to="/login" replace />;
     }
 
     return <Outlet />;
 }
 
-export default ProtectedRoute;
+export default ProtectedRoutes;
+
+
