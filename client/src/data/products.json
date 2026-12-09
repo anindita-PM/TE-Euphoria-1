@@ -1,0 +1,67 @@
+
+[
+  {
+    "id": 1,
+    "name": "Wireless Mouse",
+    "price": 599,
+    "category": "Electronics",
+    "image": "/images/mouse.jpeg",
+    "stock": 8
+  },
+  {
+    "id": 2,
+    "name": "Keyboard",
+    "price": 999,
+    "category": "Electronics",
+    "image": "/images/keyboard.jpeg",
+    "stock": 7
+  },
+  {
+    "id": 3,
+    "name": "T-Shirt",
+    "price": 499,
+    "category": "Fashion",
+    "image": "/images/tshirt.jpeg",
+    "stock": 7
+  },
+  {
+    "id": 4,
+    "name": "Jeans",
+    "price": 1299,
+    "category": "Fashion",
+    "image": "/images/jeans.jpeg",
+    "stock": 5
+  },
+  {
+    "id": 5,
+    "name": "Notebook",
+    "price": 199,
+    "category": "Books",
+    "image": "/images/notebook.jpeg",
+    "stock": 8
+  },
+  {
+    "id": 6,
+    "name": "JavaScript Book",
+    "price": 799,
+    "category": "Books",
+    "image": "/images/javascript.jpeg",
+    "stock": 7
+  },
+  {
+    "id": 7,
+    "name": "Headphones",
+    "price": 1599,
+    "category": "Electronics",
+    "image": "/images/headphones.jpeg",
+    "stock": 5
+  },
+  {
+    "id": 8,
+    "name": "Shoes",
+    "price": 1499,
+    "category": "Fashion",
+    "image": "/images/shoes.jpeg",
+    "stock": 7
+  }
+]
